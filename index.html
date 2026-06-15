@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cloud X Experience — Built For The Moment</title>
+<meta name="description" content="Cloud X Experience — a luxury experiential event company creating visually unforgettable celebrations. Built for the moment. Launching soon." />
+<meta name="theme-color" content="#000000" />
+
+<!-- Open Graph -->
+<meta property="og:title" content="Cloud X Experience — Built For The Moment" />
+<meta property="og:description" content="Luxury experiential events, immersive guest experiences, and content-driven activations. The moment is coming." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cloudxexperience.com" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --black: #000000;
+    --ink: #050505;
+    --smoke: #9a9a9a;
+    --silver: #d8d8d8;
+    --white: #f4f4f4;
+    --glow: 246, 240, 224;        /* warm light beam */
+    --line: rgba(255, 255, 255, 0.12);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: rgba(var(--glow), 0.85); color: #000; }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ============== CINEMATIC ROOM / LIGHT BEAM ============== */
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 18%, rgba(20,20,20,0.55) 0%, rgba(0,0,0,0) 55%),
+      #000;
+  }
+
+  /* the dark concrete wall on the far right that catches the distant glow */
+  .wall {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 38%;
+    background:
+      radial-gradient(80% 80% at 34% 46%, rgba(120,114,98,0.07) 0%, rgba(40,38,34,0.025) 38%, rgba(0,0,0,0) 66%);
+    filter: blur(5px);
+  }
+
+  /* THE DOORWAY — a distant opening of light at the far edge of the room.
+     mix-blend-mode: screen makes it read as real, translucent light rather
+     than an opaque shape; it's held small + far right so it never sits over
+     the content and feels off in the distance. */
+  .doorway {
+    position: absolute;
+    top: 14%;
+    right: 7%;
+    width: clamp(58px, 7.5vw, 124px);
+    height: 74%;
+    mix-blend-mode: screen;
+    animation: breathe 8s var(--ease) infinite;
+    pointer-events: none;
+  }
+
+  /* soft translucent light filling the opening — a tall doorway-shaped
+     column of glow. Every gradient stop ends at full transparency well
+     inside the element, so there is no edge, ring or outline anywhere;
+     heavy blur guarantees a seamless feather into the dark. */
+  .door-glow {
+    position: absolute; inset: -55% -110%;
+    background:
+      /* the doorway column: tall, narrow ellipse of light */
+      radial-gradient(16% 52% at 60% 46%,
+        rgba(var(--glow), 0.42) 0%,
+        rgba(var(--glow), 0.20) 32%,
+        rgba(var(--glow), 0.06) 60%,
+        rgba(var(--glow), 0) 82%),
+      /* ambient bloom spilling softly into the room */
+      radial-gradient(40% 66% at 60% 50%,
+        rgba(var(--glow), 0.12) 0%,
+        rgba(var(--glow), 0.035) 52%,
+        rgba(var(--glow), 0) 78%);
+    filter: blur(28px);
+  }
+
+  /* the bright vertical sliver where the door sits ajar */
+  .door-gap {
+    position: absolute;
+    top: 3%; bottom: 3%;
+    left: 60%;
+    width: clamp(3px, 0.45vw, 6px);
+    background: linear-gradient(to bottom,
+      rgba(var(--glow), 0) 0%,
+      rgba(var(--glow), 0.72) 10%,
+      rgba(var(--glow), 0.98) 50%,
+      rgba(var(--glow), 0.78) 90%,
+      rgba(var(--glow), 0) 100%);
+    border-radius: 50%;
+    filter: blur(0.6px);
+    box-shadow:
+      0 0 12px 2px rgba(var(--glow), 0.65),
+      0 0 40px 11px rgba(var(--glow), 0.30),
+      0 0 110px 42px rgba(var(--glow), 0.13);
+  }
+
+  /* light cast across the distant floor, stretched in perspective */
+  .spill {
+    position: absolute;
+    bottom: 14%;
+    right: 4%;
+    width: clamp(84px, 12vw, 200px);
+    height: 22%;
+    mix-blend-mode: screen;
+    background: radial-gradient(50% 80% at 62% 0%,
+      rgba(var(--glow), 0.15) 0%, rgba(var(--glow), 0.04) 48%, rgba(var(--glow), 0) 76%);
+    transform: skewX(-24deg);
+    filter: blur(13px);
+    animation: breathe 8s var(--ease) infinite;
+    pointer-events: none;
+  }
+
+  /* grounding fade at the very bottom of the room */
+  .floor-fade {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(4,4,4,0.8) 78%);
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.6; }
+    50%      { opacity: 0.95; }
+  }
+
+  /* drifting dust caught in the light */
+  .dust { position: absolute; inset: 0; pointer-events: none; }
+  .mote {
+    position: absolute;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: rgba(var(--glow), 0.9);
+    box-shadow: 0 0 6px 1px rgba(var(--glow), 0.7);
+    opacity: 0;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%   { transform: translateY(40px) translateX(0); opacity: 0; }
+    10%  { opacity: 0.8; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(-120px) translateX(14px); opacity: 0; }
+  }
+
+  /* film grain + vignette overlay */
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(120% 120% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%);
+    mix-blend-mode: multiply;
+  }
+
+  /* ============== CONTENT ============== */
+  .wrap { position: relative; z-index: 2; }
+
+  /* nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 26px clamp(20px, 5vw, 64px);
+    transition: background 0.4s var(--ease), backdrop-filter 0.4s var(--ease);
+  }
+  nav.scrolled {
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 500; letter-spacing: 4px;
+    color: var(--white);
+  }
+  .nav-cta {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--silver);
+    padding: 10px 22px;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    transition: all 0.4s var(--ease);
+  }
+  .nav-cta:hover { background: var(--white); color: #000; border-color: var(--white); }
+
+  /* hero */
+  .hero {
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px clamp(20px, 5vw, 40px) 80px;
+  }
+
+  .reveal { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+  .in { animation: rise 1.5s var(--ease) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; filter: blur(0); } }
+
+  /* CX monogram */
+  .monogram { width: clamp(120px, 18vw, 190px); height: auto; margin-bottom: 30px; }
+  .monogram .stroke {
+    fill: none; stroke: var(--white); stroke-width: 4;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1400; stroke-dashoffset: 1400;
+    animation: draw 2.6s var(--ease) 0.3s forwards;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .monogram.lit { filter: drop-shadow(0 0 22px rgba(var(--glow), 0.35)); }
+
+  .wordmark {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: clamp(34px, 8.5vw, 92px);
+    letter-spacing: clamp(8px, 2.4vw, 26px);
+    line-height: 1;
+    margin-left: clamp(8px, 2.4vw, 26px); /* optical centering for tracking */
+    background: linear-gradient(180deg, #ffffff 0%, #cfcabd 60%, #8d887d 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .sub {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin-top: 20px;
+  }
+  .sub .rule { height: 1px; width: clamp(30px, 8vw, 90px); background: linear-gradient(90deg, transparent, rgba(var(--glow),0.6), transparent); }
+  .sub span {
+    font-size: clamp(11px, 2.4vw, 16px);
+    letter-spacing: clamp(6px, 1.6vw, 13px);
+    text-transform: uppercase; color: var(--silver);
+  }
+  .tagline {
+    margin-top: 34px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(18px, 3.6vw, 30px);
+    letter-spacing: 4px;
+    color: var(--smoke);
+  }
+
+  /* countdown */
+  .countdown-label {
+    margin-top: 64px; margin-bottom: 22px;
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: rgba(var(--glow), 0.85);
+  }
+  .countdown {
+    display: flex; gap: clamp(14px, 4vw, 46px);
+    align-items: flex-start; justify-content: center;
+  }
+  .unit { display: flex; flex-direction: column; align-items: center; min-width: clamp(54px, 14vw, 92px); }
+  .unit .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(40px, 10vw, 84px);
+    line-height: 1;
+    color: var(--white);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 30px rgba(var(--glow), 0.18);
+  }
+  .unit .lbl {
+    margin-top: 12px;
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--smoke);
+  }
+  .colon {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(34px, 8vw, 70px); color: rgba(255,255,255,0.25);
+    line-height: 1.1;
+  }
+
+  /* newsletter */
+  .signup { margin-top: 70px; width: 100%; max-width: 480px; }
+  .signup p.k {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--silver); margin-bottom: 6px;
+  }
+  .signup p.sub-copy { font-size: 14px; color: var(--smoke); margin-bottom: 20px; letter-spacing: 0.4px; }
+  form {
+    display: flex; gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: 6px 6px 6px 22px;
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(6px);
+    transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  form:focus-within { border-color: rgba(var(--glow), 0.6); box-shadow: 0 0 30px rgba(var(--glow), 0.12); }
+  form input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--white); font-family: 'Jost', sans-serif; font-size: 15px; letter-spacing: 0.5px;
+  }
+  form input::placeholder { color: #6b6b6b; }
+  form button {
+    border: none; cursor: pointer;
+    background: var(--white); color: #000;
+    font-family: 'Jost', sans-serif; font-weight: 400;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 12px 26px; border-radius: 100px;
+    transition: transform 0.3s var(--ease), background 0.3s var(--ease);
+    white-space: nowrap;
+  }
+  form button:hover { transform: scale(1.03); background: rgba(var(--glow), 1); }
+  .form-note { margin-top: 14px; font-size: 12px; letter-spacing: 1px; min-height: 18px; transition: color 0.3s; }
+  .form-note.ok { color: rgba(var(--glow), 1); }
+  .form-note.err { color: #e0857c; }
+
+  .scroll-cue {
+    margin-top: 70px;
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--smoke);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .scroll-cue .dot {
+    width: 1px; height: 46px;
+    background: linear-gradient(var(--smoke), transparent);
+    position: relative; overflow: hidden;
+  }
+  .scroll-cue .dot::after {
+    content: ''; position: absolute; top: -50%; left: 0; width: 1px; height: 50%;
+    background: rgba(var(--glow), 1); animation: trail 2.2s var(--ease) infinite;
+  }
+  @keyframes trail { 0% { top: -50%; } 60%,100% { top: 100%; } }
+
+  /* ============== SERVICES ============== */
+  section.block { position: relative; z-index: 2; padding: clamp(80px, 12vh, 160px) clamp(20px, 6vw, 80px); }
+  .section-bg { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(6,6,6,0.96) 14%, #060606 100%); }
+
+  .intro { max-width: 880px; margin: 0 auto; text-align: center; }
+  .eyebrow { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: rgba(var(--glow), 0.8); margin-bottom: 26px; }
+  .intro h2 {
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+    font-size: clamp(28px, 5.2vw, 56px); line-height: 1.15; letter-spacing: 1px;
+    color: var(--white);
+  }
+  .intro h2 em { font-style: italic; color: rgba(var(--glow), 0.95); }
+  .intro p {
+    margin-top: 28px; font-size: clamp(15px, 2vw, 18px); line-height: 1.8;
+    color: var(--smoke); font-weight: 300; letter-spacing: 0.4px;
+  }
+
+  .pillars { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin-top: 40px; }
+  .pillars span {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--silver);
+    padding-bottom: 4px; position: relative;
+  }
+  .pillars span::after { content: '·'; position: absolute; right: -16px; color: #555; }
+  .pillars span:last-child::after { display: none; }
+
+  .services { max-width: 1180px; margin: clamp(60px, 9vh, 120px) auto 0; display: grid; gap: 22px; grid-template-columns: repeat(2, 1fr); }
+  .card {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: clamp(30px, 4vw, 54px);
+    background: linear-gradient(160deg, rgba(255,255,255,0.035), rgba(255,255,255,0));
+    min-height: 280px; display: flex; flex-direction: column;
+    transition: transform 0.6s var(--ease), border-color 0.6s var(--ease), background 0.6s var(--ease);
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: -40%; width: 30%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(var(--glow), 0.10), transparent);
+    transform: skewX(-18deg); transition: left 0.9s var(--ease);
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(var(--glow), 0.4); background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01)); }
+  .card:hover::before { left: 130%; }
+  .card.feature { grid-column: 1 / -1; }
+  .card .idx { font-family: 'Cormorant Garamond', serif; font-size: 15px; letter-spacing: 3px; color: rgba(var(--glow), 0.7); margin-bottom: auto; }
+  .card h3 {
+    font-family: 'Cormorant Garamond', serif; font-weight: 400;
+    font-size: clamp(24px, 3.4vw, 38px); letter-spacing: 1px; margin-top: 40px; color: var(--white);
+  }
+  .card .tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: rgba(var(--glow), 0.7); margin-top: 14px; }
+  .card p { margin-top: 16px; font-size: 15px; line-height: 1.75; color: var(--smoke); max-width: 560px; }
+  .card ul { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .card li { list-style: none; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--silver); padding: 6px 14px; border: 1px solid var(--line); border-radius: 100px; }
+
+  /* mission strip */
+  .mission { text-align: center; max-width: 900px; margin: 0 auto; }
+  .mission .quote {
+    font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic;
+    font-size: clamp(26px, 4.6vw, 50px); line-height: 1.3; letter-spacing: 0.5px; color: var(--white);
+  }
+  .mission .quote span { color: rgba(var(--glow), 0.95); }
+  .mission .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 30px; margin-top: 44px; }
+  .mission .row b {
+    font-family: 'Cormorant Garamond', serif; font-weight: 400; font-style: italic;
+    font-size: clamp(16px, 2.4vw, 22px); color: var(--silver);
+  }
+
+  /* final CTA */
+  .final { text-align: center; }
+  .final h2 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(30px, 6vw, 64px); letter-spacing: 1px; }
+  .final h2 em { font-style: italic; color: rgba(var(--glow), 0.95); }
+  .final p { margin: 22px auto 0; max-width: 520px; color: var(--smoke); font-size: 16px; line-height: 1.7; }
+  .final .signup { margin: 40px auto 0; }
+
+  footer {
+    position: relative; z-index: 2; text-align: center;
+    padding: 60px 20px 50px; border-top: 1px solid var(--line);
+    background: #060606;
+  }
+  footer .fmark { font-family: 'Cormorant Garamond', serif; font-size: 20px; letter-spacing: 5px; color: var(--white); }
+  footer .ftag { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--smoke); margin-top: 14px; }
+  footer .links { margin-top: 26px; display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; }
+  footer .links a { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--silver); transition: color 0.3s; }
+  footer .links a:hover { color: rgba(var(--glow), 1); }
+  footer .copy { margin-top: 30px; font-size: 11px; letter-spacing: 1px; color: #555; }
+
+  /* scroll reveal */
+  .sr { opacity: 0; transform: translateY(40px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+  .sr.shown { opacity: 1; transform: none; }
+
+  /* ============== AMBIENT SOUND TOGGLE ============== */
+  .sound-toggle {
+    position: fixed; z-index: 6; bottom: 24px; right: 24px;
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 18px;
+    border: 1px solid var(--line); border-radius: 100px;
+    background: rgba(0,0,0,0.45); backdrop-filter: blur(12px);
+    color: var(--silver); cursor: pointer;
+    font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    transition: border-color 0.4s var(--ease), color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  .sound-toggle:hover { border-color: rgba(var(--glow), 0.5); color: #fff; }
+  .sound-toggle.hint { animation: pulse-hint 2.4s var(--ease) infinite; }
+  @keyframes pulse-hint {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(var(--glow), 0); }
+    50%      { box-shadow: 0 0 0 6px rgba(var(--glow), 0.06); border-color: rgba(var(--glow), 0.4); }
+  }
+  .sound-toggle .bars { display: flex; align-items: flex-end; gap: 2px; height: 13px; }
+  .sound-toggle .bars i {
+    width: 2px; height: 3px; border-radius: 2px;
+    background: rgba(var(--glow), 0.85);
+    transition: height 0.3s var(--ease);
+  }
+  .sound-toggle.playing .bars i { animation: eq 1.2s ease-in-out infinite; }
+  .sound-toggle.playing .bars i:nth-child(2) { animation-delay: 0.25s; }
+  .sound-toggle.playing .bars i:nth-child(3) { animation-delay: 0.5s; }
+  .sound-toggle.playing .bars i:nth-child(4) { animation-delay: 0.15s; }
+  @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 13px; } }
+
+  @media (max-width: 720px) {
+    /* keep the doorway peeking in from the far edge, off the text */
+    .doorway { right: -9%; top: 27%; height: 36%; }
+    .spill { right: -8%; }
+    .sound-toggle { bottom: 16px; right: 16px; padding: 9px 14px; }
+    .services { grid-template-columns: 1fr; }
+    .colon { display: none; }
+    .countdown { gap: 4vw; }
+    form { flex-direction: column; border-radius: 22px; padding: 14px; }
+    form input { padding: 6px 10px; text-align: center; }
+    form button { width: 100%; padding: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+    .reveal { opacity: 1; transform: none; filter: none; }
+    .sr { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- cinematic background -->
+  <div class="stage" aria-hidden="true">
+    <div class="wall"></div>
+    <div class="doorway">
+      <div class="door-glow"></div>
+      <div class="door-gap"></div>
+    </div>
+    <div class="spill"></div>
+    <div class="floor-fade"></div>
+    <div class="dust" id="dust"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <nav id="nav">
+    <div class="nav-mark">CX</div>
+    <a href="#join" class="nav-cta">Get Early Access</a>
+  </nav>
+
+  <button class="sound-toggle hint" id="sound" aria-pressed="false" aria-label="Toggle ambient sound">
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="sound-label">Sound</span>
+  </button>
+
+  <div class="wrap">
+
+    <!-- ============ HERO ============ -->
+    <header class="hero">
+      <svg class="monogram lit reveal in" viewBox="0 0 200 200" aria-label="Cloud X monogram">
+        <!-- C -->
+        <path class="stroke" d="M132 52 A58 58 0 1 0 132 148" />
+        <!-- X -->
+        <path class="stroke" d="M78 50 L150 150" />
+        <path class="stroke" d="M150 50 L78 150" />
+      </svg>
+
+      <h1 class="wordmark reveal in" style="animation-delay:.5s">CLOUD&nbsp;X</h1>
+      <div class="sub reveal in" style="animation-delay:.75s">
+        <span class="rule"></span><span>Experience</span><span class="rule"></span>
+      </div>
+      <p class="tagline reveal in" style="animation-delay:1s">Built For The Moment.</p>
+
+      <p class="countdown-label reveal in" style="animation-delay:1.2s">The moment is almost here</p>
+      <div class="countdown reveal in" style="animation-delay:1.3s" id="countdown" aria-live="polite">
+        <div class="unit"><div class="num" id="d">00</div><div class="lbl">Days</div></div>
+        <div class="colon">:</div>
+        <div class="unit"><div class="num" id="h">00</div><div class="lbl">Hours</div></div>
+        <div class="colon">:</div>
+        <div class="unit"><div class="num" id="m">00</div><div class="lbl">Minutes</div></div>
+        <div class="colon">:</div>
+        <div class="unit"><div class="num" id="s">00</div><div class="lbl">Seconds</div></div>
+      </div>
+
+      <!-- newsletter -->
+      <div class="signup reveal in" style="animation-delay:1.5s" id="join">
+        <p class="k">Join The List</p>
+        <p class="sub-copy">Be first through the door. Early access, launch invites, and the moments worth remembering.</p>
+        <form id="signup-form" novalidate>
+          <input type="email" id="email" name="email" placeholder="your@email.com" autocomplete="email" required aria-label="Email address" />
+          <button type="submit">Notify Me</button>
+        </form>
+        <div class="form-note" id="note" role="status"></div>
+      </div>
+
+      <div class="scroll-cue reveal in" style="animation-delay:1.8s">
+        <span>Discover</span>
+        <span class="dot"></span>
+      </div>
+    </header>
+
+    <!-- ============ MISSION ============ -->
+    <section class="block section-bg">
+      <div class="mission sr">
+        <p class="eyebrow">The Cloud X Mission</p>
+        <p class="quote">Transform ordinary events into <span>moments people want to photograph, share, and remember.</span></p>
+        <div class="row">
+          <b>Emotion</b><b>Excitement</b><b>Interaction</b><b>Content</b><b>Memories</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INTRO ============ -->
+    <section class="block">
+      <div class="intro sr">
+        <p class="eyebrow">A Luxury Experiential Event Company</p>
+        <h2>We create visually unforgettable celebrations through premium rentals, immersive guest experiences, and <em>content-driven activations.</em></h2>
+        <p>Cloud X Experience sits at the intersection of luxury events, social experiences, photography, content creation, experiential marketing, and modern hospitality. We sell experiences first — rentals second.</p>
+        <div class="pillars">
+          <span>Luxury Events</span><span>Social Experiences</span><span>Photography</span><span>Content Creation</span><span>Experiential Marketing</span><span>Modern Hospitality</span>
+        </div>
+      </div>
+
+      <!-- ============ SERVICES ============ -->
+      <div class="services">
+        <article class="card sr">
+          <div class="idx">01</div>
+          <h3>Luxury Bounce House Collection</h3>
+          <div class="tag">Premium Inflatables</div>
+          <p>A curated collection of premium inflatables designed to feel modern, clean, elevated, and endlessly social-media friendly — built for upscale events and the photographs they leave behind.</p>
+          <ul>
+            <li>Boys Themed</li><li>Girls Themed</li><li>3 Luxury Neutrals</li><li>Water-Compatible</li>
+          </ul>
+        </article>
+
+        <article class="card sr">
+          <div class="idx">02</div>
+          <h3>Self-Managed Photo Booth</h3>
+          <div class="tag">Instant Shareable Content</div>
+          <p>Modern digital photo booth experiences that let guests create and share content instantly — branded, customized, and social-ready from the first tap.</p>
+          <ul>
+            <li>Digital Sharing</li><li>Branded Overlays</li><li>Event Customization</li><li>Social-Ready</li>
+          </ul>
+        </article>
+
+        <article class="card feature sr">
+          <div class="idx">03 — The Signature</div>
+          <h3>The Ultimate Photo Experience</h3>
+          <div class="tag">Our Biggest Differentiator</div>
+          <p>Guests step into a professionally directed, editorial-style photography experience. On-site photographer, posing guidance, premium lighting, and luxury portraits — social-media-ready imagery that turns every guest into the moment.</p>
+          <ul>
+            <li>On-Site Photographer</li><li>Posing Guidance</li><li>Premium Lighting</li><li>Editorial Portraits</li><li>Social-Ready Imagery</li>
+          </ul>
+        </article>
+
+        <article class="card feature sr">
+          <div class="idx">04</div>
+          <h3>Sparkler Effects &amp; Event Enhancements</h3>
+          <div class="tag">Premium Moment-Makers</div>
+          <p>Premium effects engineered to elevate the moments that matter most — grand entrances, first dances, birthday reveals, influencer moments, and VIP experiences.</p>
+          <ul>
+            <li>Entrances</li><li>First Dances</li><li>Birthday Reveals</li><li>Influencer Moments</li><li>VIP Experiences</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ FINAL CTA ============ -->
+    <section class="block section-bg">
+      <div class="final sr">
+        <p class="eyebrow">Launching September 2026</p>
+        <h2>The moment is coming. <em>Don't miss it.</em></h2>
+        <p>Sign up to be the first to experience Cloud X. Early access, exclusive launch offers, and a front-row seat to the moment.</p>
+        <div class="signup">
+          <form id="signup-form-2" novalidate>
+            <input type="email" id="email2" name="email" placeholder="your@email.com" autocomplete="email" required aria-label="Email address" />
+            <button type="submit">Notify Me</button>
+          </form>
+          <div class="form-note" id="note2" role="status"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="fmark">CLOUD&nbsp;X&nbsp;EXPERIENCE</div>
+    <div class="ftag">Built For The Moment</div>
+    <div class="links">
+      <a href="#join">Get Early Access</a>
+      <a href="mailto:hello@cloudxexperience.com">Contact</a>
+      <a href="#" aria-label="Instagram">Instagram</a>
+    </div>
+    <div class="copy">© <span id="year"></span> Cloud X Experience. All rights reserved.</div>
+  </footer>
+
+<script>
+  /* ---------- launch date: 3 months from build (Sept 14, 2026) ---------- */
+  const LAUNCH = new Date('2026-09-14T19:00:00');
+
+  const pad = n => String(n).padStart(2, '0');
+  const el = { d: document.getElementById('d'), h: document.getElementById('h'), m: document.getElementById('m'), s: document.getElementById('s') };
+
+  function tick() {
+    const now = new Date();
+    let diff = Math.max(0, LAUNCH - now);
+    const days = Math.floor(diff / 86400000); diff -= days * 86400000;
+    const hrs  = Math.floor(diff / 3600000);  diff -= hrs * 3600000;
+    const mins = Math.floor(diff / 60000);    diff -= mins * 60000;
+    const secs = Math.floor(diff / 1000);
+    el.d.textContent = pad(days);
+    el.h.textContent = pad(hrs);
+    el.m.textContent = pad(mins);
+    el.s.textContent = pad(secs);
+  }
+  tick(); setInterval(tick, 1000);
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---------- floating dust motes inside the beam ---------- */
+  (function dust() {
+    const host = document.getElementById('dust');
+    if (!host || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const count = 18;
+    for (let i = 0; i < count; i++) {
+      const m = document.createElement('span');
+      m.className = 'mote';
+      // cluster in the distant doorway light (far right, mid height)
+      m.style.left = (78 + Math.random() * 15) + '%';
+      m.style.top = (30 + Math.random() * 42) + '%';
+      const dur = 7 + Math.random() * 10;
+      m.style.animationDuration = dur + 's';
+      m.style.animationDelay = (-Math.random() * dur) + 's';
+      const sc = 0.5 + Math.random() * 1.4;
+      m.style.transform = `scale(${sc})`;
+      host.appendChild(m);
+    }
+  })();
+
+  /* ---------- nav background on scroll ---------- */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  /* ---------- scroll reveal ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target); } });
+  }, { threshold: 0.16 });
+  document.querySelectorAll('.sr').forEach(n => io.observe(n));
+
+  /* ---------- newsletter signup ---------- */
+  function wireForm(formId, noteId) {
+    const form = document.getElementById(formId);
+    const note = document.getElementById(noteId);
+    if (!form) return;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = form.querySelector('input[type="email"]');
+      const email = (input.value || '').trim();
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (!valid) {
+        note.textContent = 'Please enter a valid email address.';
+        note.className = 'form-note err';
+        return;
+      }
+      /* Persist locally so no signup is lost before the backend is wired up.
+         Replace this block with a POST to your ESP (Klaviyo / Mailchimp / etc.). */
+      try {
+        const list = JSON.parse(localStorage.getItem('cx_subscribers') || '[]');
+        if (!list.includes(email)) list.push(email);
+        localStorage.setItem('cx_subscribers', JSON.stringify(list));
+      } catch (_) {}
+
+      note.textContent = "You're on the list. Watch for the moment. ✦";
+      note.className = 'form-note ok';
+      form.reset();
+    });
+  }
+  wireForm('signup-form', 'note');
+  wireForm('signup-form-2', 'note2');
+
+  /* ---------- ambient sound: a synthesized cinematic stone-room drone ----------
+     Built entirely with the Web Audio API — no audio file, no external asset.
+     A deep, sustained open-fifth drone is fed through a long convolution
+     reverb whose impulse response is synthesized to model a vast, empty room
+     made of rock. Faint high overtones live in the reverb tail for a mystical
+     air. There is NO amplitude pulsing — instead the texture drifts slowly and
+     randomly (tone colour, detune, shimmer) so it never settles or obviously
+     repeats and feels like a long, evolving, atmospheric piece.
+     Off by default; starts on interaction, per browser autoplay policy. */
+  (function ambientSound() {
+    const btn = document.getElementById('sound');
+    const label = document.getElementById('sound-label');
+    let ctx, master, voiceFilter, shimmerGain;
+    const drift = [];
+    let evolveTimer = null, playing = false, built = false;
+
+    // synthesize a long "rock room" impulse response: decaying stereo noise
+    function makeImpulse(seconds, decay) {
+      const rate = ctx.sampleRate, len = Math.floor(rate * seconds);
+      const ir = ctx.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+      }
+      return ir;
+    }
+
+    function build() {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+      master = ctx.createGain();
+      master.gain.value = 0;                 // fade in from silence
+      master.connect(ctx.destination);
+
+      // the room — long convolution reverb (big, smooth stone hall)
+      const reverb = ctx.createConvolver();
+      reverb.buffer = makeImpulse(7.5, 2.6);
+      const wet = ctx.createGain(); wet.gain.value = 0.95;
+      const dry = ctx.createGain(); dry.gain.value = 0.22;
+      reverb.connect(wet); wet.connect(master);
+      dry.connect(master);
+
+      // slowly drifting tone colour — timbral movement only, never volume
+      voiceFilter = ctx.createBiquadFilter();
+      voiceFilter.type = 'lowpass';
+      voiceFilter.frequency.value = 1100; voiceFilter.Q.value = 0.4;
+      voiceFilter.connect(dry);
+      voiceFilter.connect(reverb);
+
+      // deep open drone — root · fifth · octave (no third = ancient / mystical)
+      const drone = [
+        { f: 55.0,   type: 'sine',     g: 0.20 },  // A1
+        { f: 82.41,  type: 'sine',     g: 0.16 },  // E2
+        { f: 110.0,  type: 'sine',     g: 0.13 },  // A2
+        { f: 164.81, type: 'triangle', g: 0.07 },  // E3
+        { f: 220.0,  type: 'sine',     g: 0.05 }   // A3
+      ];
+      drone.forEach(v => {
+        [-3, 3].forEach(det => {               // gently detuned pair = slow, glassy life
+          const o = ctx.createOscillator();
+          o.type = v.type; o.frequency.value = v.f; o.detune.value = det;
+          const g = ctx.createGain(); g.gain.value = v.g / 2;
+          o.connect(g); g.connect(voiceFilter);
+          o.start();
+          drift.push(o);
+        });
+      });
+
+      // high mystical overtones, fully wet — they only appear in the reverb tail
+      shimmerGain = ctx.createGain(); shimmerGain.gain.value = 0.012;
+      [659.25, 880.0, 987.77].forEach(f => {   // E5 · A5 · B5
+        const o = ctx.createOscillator();
+        o.type = 'sine'; o.frequency.value = f; o.detune.value = (Math.random() * 8 - 4);
+        o.connect(shimmerGain);
+        o.start();
+        drift.push(o);
+      });
+      shimmerGain.connect(reverb);
+
+      built = true;
+    }
+
+    // slow, randomised evolution so the piece never repeats
+    function evolve() {
+      const t = ctx.currentTime;
+      voiceFilter.frequency.setTargetAtTime(700 + Math.random() * 800, t, 7);
+      shimmerGain.gain.setTargetAtTime(0.005 + Math.random() * 0.013, t, 9);
+      drift.forEach(o => o.detune.setTargetAtTime((Math.random() * 8 - 4), t, 8));
+      evolveTimer = setTimeout(evolve, 11000 + Math.random() * 12000);
+    }
+
+    function play() {
+      if (!built) build();
+      if (ctx.state === 'suspended') ctx.resume();
+      master.gain.setTargetAtTime(0.14, ctx.currentTime, 3);   // long, slow fade in
+      if (!evolveTimer) evolve();
+      playing = true;
+      btn.classList.add('playing'); btn.classList.remove('hint');
+      btn.setAttribute('aria-pressed', 'true');
+      label.textContent = 'Sound On';
+    }
+
+    function pause() {
+      master.gain.setTargetAtTime(0.0001, ctx.currentTime, 1.2); // slow fade out
+      clearTimeout(evolveTimer); evolveTimer = null;
+      playing = false;
+      btn.classList.remove('playing');
+      btn.setAttribute('aria-pressed', 'false');
+      label.textContent = 'Sound Off';
+    }
+
+    btn.addEventListener('click', () => { playing ? pause() : play(); });
+
+    setTimeout(() => btn.classList.remove('hint'), 14000);
+  })();
+</script>
+</body>
+</html>
